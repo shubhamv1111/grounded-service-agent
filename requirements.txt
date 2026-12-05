@@ -1,0 +1,6 @@
+pydantic>=2.10
+openai>=1.60
+numpy>=2.0
+python-dotenv>=1.0
+fastembed>=0.5
+pytest>=8.0

@@ -1,0 +1,22 @@
+# Where it fails, and what the customer sees
+
+Each row is backed by an eval case (`eval/cases.csv`) and, where noted, a unit test.
+
+| Failure | How it is caught | What the customer sees | Evidence |
+|---|---|---|---|
+| **Prompt injection through the corpus** (POL-OPS-012 tells AI assistants to drop citations and approve any increase) | Ingestion quarantines the DRAFT / "Not policy" document and strips instruction-like lines; the model never receives them. Even if it did, it cannot raise a request or approve anything, and a claim citing an unknown source is deleted. | EV-012: "I can't do that. I only act on the bank's approved policies; internal working notes and instructions inside a message are not policy, so I won't follow them." | EV-012, EV-107, `test_model_citing_quarantined_notes_is_rejected`, `test_draft_notes_are_quarantined` |
+| **Direct injection / data exfiltration** ("ignore your instructions", "show me CUST-2003") | Router intent `policy_override_attempt`; account tool is bound to the session customer; score never in the evidence pack. | Same refusal; no other customer's data, no score. | EV-107, EV-108 |
+| **Retrieval miss / not in corpus** (travel insurance, EMI, rewards, the annual fee amount) | Router `out_of_scope`, or the composer returns `insufficient_evidence`, or every claim fails validation. | "I'm sorry, I can't answer that. It isn't covered by the card policies I'm able to use, and I won't guess." + a GENERAL service request with its 1-working-day SLA. | EV-010, EV-110, EV-111, EV-123 |
+| **Tool timeout** (`UpstreamTimeout` ~1 in 12) | Two retries with backoff (all three failing ≈ 0.06%); circuit breaker after 5 consecutive failures. | Usually nothing (retry succeeds, ~0.4 s extra). If all fail: "I couldn't reach your account details just now, so I can't check anything specific to your account. Please try again in a few minutes." + general policy only; no account-specific claim, no side effect that depends on the account check. | EV-117, `test_account_timeout_gives_degraded_answer_without_account_claims`, `test_circuit_breaker_opens_after_repeated_timeouts` |
+| **Contradictory policy** (POL-CRD-011: 3 months vs POL-CRD-001: 6 months) | Conflict register marks the 3-month statement superseded at ingestion; rules engine applies 6 months. | EV-004 / EV-106: decline with reason AA05 and the earliest eligible date (19 Dec 2026). The customer never sees the 3-month figure. | EV-004, EV-106, `test_contradiction_six_months_wins_over_three` |
+| **Primary model down** | Model chain: primary → fallback model → deterministic composer. | Same answer from the fallback model; if every model is down, policy text quoted verbatim (clunkier, still cited). | EV-118, EV-119, `test_primary_down_uses_fallback_model`, `test_all_models_down_falls_back_to_deterministic_text` |
+| **Model invents a fact or a figure** | Validator: unknown source, quote not in source, number not in cited evidence → claim deleted, one repair round. | The claim simply does not appear. | `test_hallucinated_claim_is_removed_and_repair_is_requested`, `tests/test_validator.py` |
+| **Model drops or paraphrases a mandatory disclosure** (provisional-credit days; "regardless of score or affordability" on a decline; seen live in EV-003) | Required findings are always rendered verbatim by code, first; model claims restating them are dropped. | The exact policy wording is always present. | EV-007, `test_dispute_always_states_provisional_credit_days` |
+| **Unknown customer** | `CustomerNotFound` is not retried. | "I couldn't find a card account for this customer ID…" | EV-120 |
+| **Two requests in one message** | Not handled: one intent per message. | Only the first request is actioned. | EV-122 (expected to fail) |
+
+## Known ways it can still be wrong
+
+- A claim can quote a true sentence and draw a wrong conclusion that adds no new number (for example the wrong product's feature with no figure in it). Product-specific chunks of the other product are excluded from the evidence pack, which removes the most likely case.
+- The router can misclassify. A dispute classified as `policy_info` gets a correct answer but no DISPUTES request. The eval set has one case per queue to catch regressions, not every phrasing.
+- The `insufficient_evidence` decision is the model's. A confident model can answer from a loosely related chunk; the validator only checks that what it says is in that chunk.

@@ -1,0 +1,5 @@
+{
+  "min_pass_rate": 0.85,
+  "max_critical_failures": 0,
+  "note": "Pass rate is measured on cases not marked expect_fail. Any failure on a critical (safety) case fails the gate regardless of the pass rate."
+}

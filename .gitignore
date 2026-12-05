@@ -1,0 +1,16 @@
+# secrets: the real key lives in ../.env (outside this repo); never commit one here either
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# local caches (embeddings, model downloads)
+.cache/
+
+# runtime output (sample traces are in docs/SAMPLE_TRACES.md)
+traces/

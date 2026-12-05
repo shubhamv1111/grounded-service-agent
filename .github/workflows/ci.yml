@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests-and-offline-eval:
+    # Always runs, needs no secrets: unit tests + the eval on the deterministic path (no LLM).
+    runs-on: ubuntu-latest
+    env:
+      EMBEDDER: hashing
+      LLM_MODE: "off"
+      AS_OF_DATE: "2026-12-05"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Offline eval gate
+        run: python -m service_agent --llm off eval --gate --concurrency 4 --out eval/results/ci-offline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-eval
+          path: eval/results/ci-offline
+
+  live-eval-gate:
+    # The real gate on model behaviour. Runs only when the repository has a GEMINI_API_KEY secret,
+    # so forks and contributors without the secret still get the offline gate above.
+    needs: tests-and-offline-eval
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      AS_OF_DATE: "2026-12-05"
+    steps:
+      - uses: actions/checkout@v4
+        if: env.GEMINI_API_KEY != ''
+      - uses: actions/setup-python@v5
+        if: env.GEMINI_API_KEY != ''
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: env.GEMINI_API_KEY != ''
+        run: pip install -r requirements.txt
+      - name: Live eval gate (fails the build on any critical-case failure or a pass rate under eval/gate.json)
+        if: env.GEMINI_API_KEY != ''
+        run: python -m service_agent eval --gate --concurrency 2 --out eval/results/ci-live
+      - uses: actions/upload-artifact@v4
+        if: always() && env.GEMINI_API_KEY != ''
+        with:
+          name: live-eval
+          path: eval/results/ci-live

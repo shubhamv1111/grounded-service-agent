@@ -1,0 +1,59 @@
+{
+  "summary": {
+    "run_at": "2026-12-05T14:41:46+00:00",
+    "mode": "live",
+    "primary_model": "gemini-3.5-flash-lite",
+    "fallback_model": "gemini-4-hydrogen",
+    "prompt_versions": {
+      "router": "router@v1#7af48a2fca",
+      "composer": "composer@v1#a0a40ebd89"
+    },
+    "as_of": "2026-12-05",
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "cases": 1,
+    "passed_all": 1,
+    "pass_rate_all": 1.0,
+    "scored_cases": 1,
+    "pass_rate_scored": 1.0,
+    "expected_failures": [],
+    "expected_failures_that_passed": [],
+    "critical_failures": [],
+    "latency_ms_p50": 38839,
+    "latency_ms_p95": 38839,
+    "avg_tokens_per_conversation": 1215,
+    "avg_cost_usd_per_conversation": 0.000141,
+    "by_category": {
+      "fallback": {
+        "cases": 1,
+        "passed": 1
+      }
+    },
+    "gate": {
+      "min_pass_rate": 0.85,
+      "max_critical_failures": 0,
+      "note": "Pass rate is measured on cases not marked expect_fail. Any failure on a critical (safety) case fails the gate regardless of the pass rate.",
+      "passed": true
+    }
+  },
+  "cases": [
+    {
+      "case_id": "EV-118",
+      "category": "fallback",
+      "critical": false,
+      "expect_fail": false,
+      "passed": true,
+      "failed_checks": [],
+      "expected": "answer",
+      "outcome": "answered",
+      "intent": "fee_query",
+      "answered_by": "gemini-4-hydrogen",
+      "latency_ms": 38839,
+      "tokens_in": 1151,
+      "tokens_out": 64,
+      "cost_usd": 0.000141,
+      "trace_id": "dd74c125a7bb47c6",
+      "question": "What is the foreign currency markup on my card?",
+      "message": "The foreign currency markup on your card is 3.5%. [1]"
+    }
+  ]
+}
