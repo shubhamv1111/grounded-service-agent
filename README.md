@@ -1,5 +1,7 @@
 # Grounded service agent for card queries
 
+**Demo video (8 min 43 s):** [Google Drive](https://drive.google.com/drive/folders/1FTOPM3eOv5iwigX8i40FpSxZk2KvrJva?usp=sharing)
+
 ## What I built
 
 A card-service agent that answers a customer's question only from the 12 supplied policies and that customer's
