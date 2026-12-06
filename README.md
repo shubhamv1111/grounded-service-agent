@@ -1,6 +1,6 @@
 # Grounded service agent for card queries
 
-**Demo video (8 min 43 s):** [Google Drive](https://drive.google.com/drive/folders/1FTOPM3eOv5iwigX8i40FpSxZk2KvrJva?usp=sharing)
+**Demo video (8 min 43 s):** [Google Drive](https://drive.google.com/file/d/1oT-1xvKPk1undAKsmBYDCMnH3L21Ijt5/view?usp=sharing)
 
 ## What I built
 
