@@ -1,4 +1,4 @@
-"""Settings, read once from environment variables (and a .env file found by walking up)."""
+"""Settings, read once from environment variables and the repo's .env file (git-ignored)."""
 from __future__ import annotations
 
 import os
@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
-from dotenv import find_dotenv, load_dotenv
+from dotenv import load_dotenv
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -37,8 +37,9 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    # usecwd=True: search from the current folder upward, so a key kept in a parent folder is found.
-    load_dotenv(find_dotenv(usecwd=True))
+    # The key lives in .env at the repo root (git-ignored), found wherever the command is run from.
+    # Variables already set in the shell win over the file.
+    load_dotenv(REPO_ROOT / ".env")
     env = os.environ.get
     as_of_raw = (env("AS_OF_DATE") or "").strip()
     return Settings(

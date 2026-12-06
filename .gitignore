@@ -1,4 +1,4 @@
-# secrets: the real key lives in ../.env (outside this repo); never commit one here either
+# secrets: the real key lives in .env in this folder; it must never be committed
 .env
 .env.*
 !.env.example
